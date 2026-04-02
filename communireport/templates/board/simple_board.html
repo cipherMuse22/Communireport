@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+
+{% block title %}Community Board{% endblock %}
+
+{% block content %}
+<h2>📊 Community Board</h2>
+
+{% if messages %}
+    {% for message in messages %}
+        <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+    {% endfor %}
+{% endif %}
+
+<div style="padding: 20px;">
+    {% if reports %}
+        <h3>Recent Reports</h3>
+        <table style="width: 100%; border-collapse: collapse;">
+            <thead>
+                <tr>
+                    <th style="text-align: left; padding: 10px; background: #2e7d32; color: white;">Reference</th>
+                    <th style="text-align: left; padding: 10px; background: #2e7d32; color: white;">Category</th>
+                    <th style="text-align: left; padding: 10px; background: #2e7d32; color: white;">Status</th>
+                    <th style="text-align: left; padding: 10px; background: #2e7d32; color: white;">Date</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for report in reports %}
+                <tr style="border-bottom: 1px solid #eee;">
+                    <td style="padding: 10px;"><strong>{{ report.reference_number }}</strong></td>
+                    <td style="padding: 10px;">{{ report.get_issue_category_display }}</td>
+                    <td style="padding: 10px;">
+                        <span style="padding: 3px 10px; border-radius: 15px; background: 
+                            {% if report.status == 'submitted' %}#ff9800{% elif report.status == 'resolved' %}#4caf50{% else %}#2196f3{% endif %}; 
+                            color: white;">
+                            {{ report.get_status_display }}
+                        </span>
+                    </td>
+                    <td style="padding: 10px;">{{ report.date_submitted|date:"M d, Y H:i" }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <div style="text-align: center; padding: 50px; background: #f5f5f5; border-radius: 10px;">
+            <h3>No Reports Yet</h3>
+            <p>Be the first to <a href="{% url 'submit_report' %}">report an issue</a> in your community.</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

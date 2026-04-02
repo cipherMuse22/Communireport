@@ -1,0 +1,205 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ trans.report_issue|default:'Report an Issue' }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .lang-bar {
+        display: flex;
+        gap: 10px;
+        justify-content: center;
+        margin-bottom: 30px;
+        flex-wrap: wrap;
+    }
+    .lang-option {
+        padding: 10px 20px;
+        background: #f7fafc;
+        border-radius: 25px;
+        cursor: pointer;
+        transition: all 0.3s;
+        font-weight: 500;
+    }
+    .lang-option:hover, .lang-option.active {
+        background: #667eea;
+        color: white;
+    }
+    .welcome-message {
+        text-align: center;
+        font-size: 1.2rem;
+        color: #4a5568;
+        margin-bottom: 30px;
+    }
+    .icon-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 20px;
+        margin: 30px 0;
+    }
+    .icon-card {
+        text-align: center;
+        padding: 25px;
+        background: #f7fafc;
+        border-radius: 15px;
+        cursor: pointer;
+        transition: all 0.3s;
+        border: 2px solid transparent;
+    }
+    .icon-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+    }
+    .icon-card.selected {
+        border-color: #667eea;
+        background: linear-gradient(135deg, #f7fafc 0%, #e9f0ff 100%);
+    }
+    .icon-card img {
+        width: 64px;
+        height: 64px;
+        margin-bottom: 15px;
+        border-radius: 50%;
+        padding: 10px;
+        background: white;
+    }
+    .icon-card p {
+        font-weight: 600;
+        color: #2d3748;
+    }
+    .form-group {
+        margin-bottom: 20px;
+    }
+    .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 600;
+        color: #2d3748;
+    }
+    .form-group input, .form-group select {
+        width: 100%;
+        padding: 12px;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        font-size: 16px;
+    }
+    .gps-status {
+        background: #f7fafc;
+        padding: 12px;
+        border-radius: 10px;
+        margin: 15px 0;
+        text-align: center;
+    }
+    .submit-btn {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        width: 100%;
+        padding: 15px;
+        font-size: 18px;
+        font-weight: 600;
+        border: none;
+        border-radius: 50px;
+        cursor: pointer;
+        margin-top: 20px;
+        transition: transform 0.3s;
+    }
+    .submit-btn:hover {
+        transform: translateY(-2px);
+    }
+    @media (max-width: 768px) {
+        .icon-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Language Selection Bar -->
+<div class="lang-bar">
+    {% for code, name in languages %}
+        <form method="post" style="display: inline;" onchange="this.submit()">
+            {% csrf_token %}
+            <input type="hidden" name="language_change" value="1">
+            <input type="hidden" name="language_preference" value="{{ code }}">
+            <button type="submit" class="lang-option {% if selected_lang == code %}active{% endif %}" style="background: none; border: none; cursor: pointer;">
+                {{ name }}
+            </button>
+        </form>
+    {% endfor %}
+</div>
+
+<div class="welcome-message">
+    {{ trans.welcome }}
+</div>
+
+<form method="post" enctype="multipart/form-data" id="report-form">
+    {% csrf_token %}
+    
+    <input type="hidden" name="issue_category" id="id_issue_category" value="">
+    <input type="hidden" name="gps_latitude" id="id_gps_latitude" value="">
+    <input type="hidden" name="gps_longitude" id="id_gps_longitude" value="">
+    <input type="hidden" name="language_preference" id="id_language_preference" value="{{ selected_lang }}">
+    
+    <div class="form-group">
+        <label>{{ trans.select_category }}</label>
+        <div class="icon-grid">
+            {% for cat_code, cat_name in categories %}
+                <div class="icon-card" onclick="selectCategory('{{ cat_code }}')">
+                    <img src="{% static 'icons/'|add:cat_code|add:'.png' %}" 
+                         alt="{{ cat_name }}"
+                         onerror="this.onerror=null; this.src='data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'64\' height=\'64\' viewBox=\'0 0 24 24\' fill=\'%23667eea\'%3E%3Cpath d=\'M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z\'/%3E%3C/svg%3E'">
+                    <p>{{ cat_name }}</p>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+    
+    <div class="form-group">
+        <label>📸 {{ trans.upload_photo }}</label>
+        {{ form.photograph }}
+        <small style="color: #718096;">{{ trans.upload_photo_hint|default:'Take a photo to help us identify the issue' }}</small>
+    </div>
+    
+    <div class="form-group">
+        <label>👤 {{ trans.submitter_type }}</label>
+        {{ form.submitter_type }}
+    </div>
+    
+    <div class="gps-status" id="gps-status">
+        📍 {{ trans.location_captured|default:'Getting your location...' }}
+    </div>
+    
+    <button type="submit" class="submit-btn">
+        🚀 {{ trans.report_issue }}
+    </button>
+</form>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function selectCategory(category) {
+        document.querySelectorAll('.icon-card').forEach(card => card.classList.remove('selected'));
+        event.currentTarget.classList.add('selected');
+        document.getElementById('id_issue_category').value = category;
+    }
+    
+    document.addEventListener('DOMContentLoaded', function() {
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(
+                function(position) {
+                    document.getElementById('id_gps_latitude').value = position.coords.latitude;
+                    document.getElementById('id_gps_longitude').value = position.coords.longitude;
+                    const gpsStatus = document.getElementById('gps-status');
+                    gpsStatus.innerHTML = `📍 {{ trans.location_captured }}: ${position.coords.latitude.toFixed(6)}, ${position.coords.longitude.toFixed(6)}`;
+                    gpsStatus.style.background = '#d4edda';
+                },
+                function() {
+                    document.getElementById('id_gps_latitude').value = -26.195;
+                    document.getElementById('id_gps_longitude').value = 28.034;
+                    document.getElementById('gps-status').innerHTML = '📍 {{ trans.unable_location }}';
+                    document.getElementById('gps-status').style.background = '#fff3cd';
+                }
+            );
+        }
+    });
+</script>
+{% endblock %}

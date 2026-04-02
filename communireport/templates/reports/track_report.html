@@ -1,0 +1,160 @@
+{% extends 'base.html' %}
+
+{% block title %}Track Report{% endblock %}
+
+{% block extra_css %}
+<style>
+    .track-container {
+        max-width: 600px;
+        margin: 0 auto;
+        padding: 20px;
+    }
+    .search-box {
+        background: #f8f9fa;
+        padding: 20px;
+        border-radius: 10px;
+        margin-bottom: 30px;
+    }
+    .form-group {
+        margin-bottom: 15px;
+    }
+    .form-group input {
+        width: 100%;
+        padding: 10px;
+        border: 1px solid #ddd;
+        border-radius: 5px;
+        font-size: 16px;
+    }
+    .btn-search {
+        background: #007bff;
+        color: white;
+        padding: 10px 20px;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        width: 100%;
+    }
+    .report-details {
+        background: white;
+        border: 1px solid #dee2e6;
+        border-radius: 10px;
+        padding: 20px;
+        margin-top: 20px;
+    }
+    .progress-stages {
+        display: flex;
+        justify-content: space-between;
+        margin: 20px 0;
+        position: relative;
+    }
+    .stage {
+        text-align: center;
+        flex: 1;
+    }
+    .stage-circle {
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        background: #dee2e6;
+        margin: 0 auto 5px;
+        line-height: 30px;
+        font-size: 12px;
+    }
+    .stage.active .stage-circle {
+        background: #28a745;
+        color: white;
+    }
+    .status-badge {
+        display: inline-block;
+        padding: 5px 10px;
+        border-radius: 3px;
+        font-weight: bold;
+    }
+    .status-submitted { background: #ffc107; color: #856404; }
+    .status-assigned { background: #17a2b8; color: white; }
+    .status-in_progress { background: #007bff; color: white; }
+    .status-resolved { background: #28a745; color: white; }
+    .status-escalated { background: #dc3545; color: white; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="track-container">
+    <h1>Track Your Report</h1>
+    
+    <div class="search-box">
+        <form method="post">
+            {% csrf_token %}
+            <div class="form-group">
+                <label for="reference_number">Enter Reference Number:</label>
+                <input type="text" 
+                       id="reference_number" 
+                       name="reference_number" 
+                       placeholder="e.g., WA-0091, EL-0044"
+                       value="{{ reference|default:'' }}"
+                       required>
+            </div>
+            <button type="submit" class="btn-search">Track Report</button>
+        </form>
+    </div>
+    
+    {% if report %}
+        <div class="report-details">
+            <h3>Report Details</h3>
+            <p><strong>Reference Number:</strong> {{ report.reference_number }}</p>
+            <p><strong>Issue Category:</strong> {{ report.get_issue_category_display }}</p>
+            <p><strong>Date Submitted:</strong> {{ report.date_submitted|date:"F d, Y H:i" }}</p>
+            <p><strong>Status:</strong> 
+                <span class="status-badge status-{{ report.status }}">
+                    {{ report.get_status_display }}
+                </span>
+            </p>
+            
+            <div class="progress-stages">
+                <div class="stage {% if report.status == 'submitted' %}active{% endif %}">
+                    <div class="stage-circle">1</div>
+                    <div>Submitted</div>
+                </div>
+                <div class="stage {% if report.status == 'assigned' %}active{% endif %}">
+                    <div class="stage-circle">2</div>
+                    <div>Assigned</div>
+                </div>
+                <div class="stage {% if report.status == 'in_progress' %}active{% endif %}">
+                    <div class="stage-circle">3</div>
+                    <div>In Progress</div>
+                </div>
+                <div class="stage {% if report.status == 'resolved' %}active{% endif %}">
+                    <div class="stage-circle">4</div>
+                    <div>Resolved</div>
+                </div>
+            </div>
+            
+            {% if report.status == 'submitted' %}
+                <div class="alert alert-info">
+                    Your report has been submitted and is waiting to be assigned to a service team.
+                </div>
+            {% elif report.status == 'assigned' %}
+                <div class="alert alert-info">
+                    Your report has been assigned to the relevant department. Work will begin soon.
+                </div>
+            {% elif report.status == 'in_progress' %}
+                <div class="alert alert-info">
+                    Work is currently in progress to resolve your issue.
+                </div>
+            {% elif report.status == 'resolved' %}
+                <div class="alert alert-success">
+                    Your issue has been resolved. Thank you for using CommuniReport!
+                </div>
+            {% elif report.status == 'escalated' %}
+                <div class="alert alert-warning">
+                    This report has been escalated to senior management for urgent attention.
+                </div>
+            {% endif %}
+        </div>
+    {% elif reference %}
+        <div class="alert alert-danger">
+            No report found with reference number: {{ reference }}
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,26 @@
+# create_icons.py - Run this to create placeholder icons
+import os
+from PIL import Image, ImageDraw, ImageFont
+
+icons_dir = 'static/icons'
+os.makedirs(icons_dir, exist_ok=True)
+
+icons = {
+    'water': '#3498db',      # Blue
+    'electricity': '#f1c40f', # Yellow
+    'roads': '#95a5a6',       # Gray
+    'waste': '#2ecc71',       # Green
+    'lights': '#e67e22',      # Orange
+    'other': '#9b59b6',       # Purple
+    'default': '#7f8c8d'      # Dark gray
+}
+
+for name, color in icons.items():
+    img = Image.new('RGBA', (80, 80), color=(255,255,255,0))
+    draw = ImageDraw.Draw(img)
+    draw.ellipse([10, 10, 70, 70], fill=color)
+    draw.ellipse([30, 30, 50, 50], fill='white')
+    img.save(f'{icons_dir}/{name}.png')
+    print(f'Created {name}.png')
+
+print('All icons created!')

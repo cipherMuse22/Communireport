@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="{{ selected_lang|default:'en' }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CommuniReport - {% block title %}Service Delivery Reporting{% endblock %}</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: #f5f5f5;
+            color: #333;
+        }
+
+        /* Header - Green theme */
+        .header {
+            background: #2e7d32;
+            color: white;
+            padding: 20px 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .header .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .header h1 {
+            font-size: 1.8rem;
+            margin-bottom: 5px;
+        }
+
+        .header .tagline {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        /* Stats Section - White cards */
+        .stats-section {
+            background: white;
+            padding: 40px 0;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .stats-grid {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .stat-card {
+            text-align: center;
+            padding: 20px;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #2e7d32;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Navigation - White background */
+        .nav-bar {
+            background: white;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            padding: 10px 0;
+        }
+
+        .nav-bar .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            flex-wrap: wrap;
+        }
+
+        .nav-bar a {
+            text-decoration: none;
+            color: #333;
+            padding: 8px 20px;
+            border-radius: 25px;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+
+        .nav-bar a:hover {
+            background: #2e7d32;
+            color: white;
+        }
+
+        /* Language Bar */
+        .lang-bar {
+            background: white;
+            border-bottom: 1px solid #e0e0e0;
+            padding: 10px 0;
+        }
+
+        .lang-bar .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            justify-content: flex-end;
+            gap: 15px;
+        }
+
+        .lang-option {
+            cursor: pointer;
+            padding: 5px 15px;
+            border-radius: 20px;
+            transition: all 0.3s;
+            font-size: 0.9rem;
+            text-decoration: none;
+            color: #333;
+        }
+
+        .lang-option:hover, .lang-option.active {
+            background: #2e7d32;
+            color: white;
+        }
+
+        /* Main Content */
+        .main-content {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .main-card {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        /* Buttons */
+        .btn-primary {
+            background: #2e7d32;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .btn-primary:hover {
+            background: #1b5e20;
+        }
+
+        .btn-secondary {
+            background: #f5f5f5;
+            color: #333;
+            border: 1px solid #ddd;
+            padding: 10px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+        }
+
+        /* Messages */
+        .messages {
+            max-width: 1200px;
+            margin: 20px auto;
+            padding: 0 20px;
+        }
+
+        .alert {
+            padding: 12px 20px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+
+        .alert-success {
+            background: #e8f5e9;
+            color: #2e7d32;
+            border: 1px solid #c8e6c9;
+        }
+
+        .alert-error {
+            background: #ffebee;
+            color: #c62828;
+            border: 1px solid #ffcdd2;
+        }
+
+        .alert-info {
+            background: #e3f2fd;
+            color: #1565c0;
+            border: 1px solid #bbdef5;
+        }
+
+        /* Footer */
+        .footer {
+            background: #1b1b1b;
+            color: #999;
+            text-align: center;
+            padding: 30px;
+            margin-top: 60px;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+            .nav-bar .container { flex-direction: column; align-items: center; gap: 10px; }
+            .lang-bar .container { justify-content: center; }
+            .main-card { padding: 20px; }
+        }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <!-- Header - Green -->
+    <div class="header">
+        <div class="container">
+            <h1>CommuniReport</h1>
+            <div class="tagline">One Platform Connecting Citizens and Government</div>
+        </div>
+    </div>
+
+    <!-- Stats Section - White cards -->
+    <div class="stats-section">
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-number" id="reports-count">0</div>
+                <div class="stat-label">{{ trans.reports_submitted|default:'REPORTS SUBMITTED' }}</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="messages-count">0</div>
+                <div class="stat-label">{{ trans.messages_processed|default:'MESSAGES PROCESSED' }}</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="resolved-count">0</div>
+                <div class="stat-label">{{ trans.issues_resolved|default:'ISSUES RESOLVED' }}</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="active-count">0</div>
+                <div class="stat-label">{{ trans.active_users|default:'ACTIVE USERS' }}</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Language Bar - Simplified Version (no form, just links) -->
+    <div class="lang-bar">
+        <div class="container">
+            {% for code, name in languages %}
+                <a href="?lang={{ code }}" class="lang-option {% if selected_lang == code %}active{% endif %}">
+                    {{ name }}
+                </a>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <div class="nav-bar">
+        <div class="container">
+            <a href="{% url 'submit_report' %}">📝 Report Issue</a>
+            <a href="{% url 'track_report' %}">🔍 Track Report</a>
+            <a href="{% url 'community_board' %}">📊 Community Board</a>
+            <a href="/admin/">👑 Admin</a>
+        </div>
+    </div>
+
+    <!-- Messages -->
+    {% if messages %}
+    <div class="messages">
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <div class="main-card">
+            {% block content %}{% endblock %}
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+        <p>CommuniReport - Empowering Citizens Through Transparent Service Delivery</p>
+        <p style="font-size: 0.8rem; margin-top: 10px;">© 2026 CommuniReport | Connecting Communities with Government</p>
+    </div>
+
+    <script>
+        function animateNumber(element, target) {
+            let current = 0;
+            const increment = target / 50;
+            const timer = setInterval(() => {
+                current += increment;
+                if (current >= target) {
+                    element.textContent = Math.floor(target).toLocaleString();
+                    clearInterval(timer);
+                } else {
+                    element.textContent = Math.floor(current).toLocaleString();
+                }
+            }, 40);
+        }
+        
+        fetch('/api/stats/')
+            .then(response => response.json())
+            .then(data => {
+                animateNumber(document.getElementById('reports-count'), data.reports || 0);
+                animateNumber(document.getElementById('messages-count'), data.messages || 0);
+                animateNumber(document.getElementById('resolved-count'), data.resolved || 0);
+                animateNumber(document.getElementById('active-count'), data.active || 0);
+            })
+            .catch(() => {
+                animateNumber(document.getElementById('reports-count'), 0);
+                animateNumber(document.getElementById('messages-count'), 0);
+                animateNumber(document.getElementById('resolved-count'), 0);
+                animateNumber(document.getElementById('active-count'), 0);
+            });
+    </script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,146 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Report Confirmation{% endblock %}
+
+{% block extra_css %}
+<style>
+    .confirmation-container {
+        text-align: center;
+        padding: 40px 20px;
+    }
+    .tick-icon {
+        font-size: 80px;
+        color: #28a745;
+        margin-bottom: 20px;
+    }
+    .reference-number {
+        font-size: 28px;
+        font-weight: bold;
+        color: #007bff;
+        margin: 20px 0;
+        padding: 10px;
+        background: #e9ecef;
+        border-radius: 5px;
+        display: inline-block;
+    }
+    .progress-container {
+        margin: 40px 0;
+        padding: 20px;
+        background: #f8f9fa;
+        border-radius: 10px;
+    }
+    .progress-stages {
+        display: flex;
+        justify-content: space-between;
+        margin: 30px 0;
+        position: relative;
+    }
+    .progress-stages::before {
+        content: '';
+        position: absolute;
+        top: 20px;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background: #dee2e6;
+        z-index: 1;
+    }
+    .stage {
+        text-align: center;
+        flex: 1;
+        position: relative;
+        z-index: 2;
+        background: white;
+    }
+    .stage-circle {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: #dee2e6;
+        margin: 0 auto 10px;
+        line-height: 40px;
+        font-weight: bold;
+        transition: all 0.3s;
+    }
+    .stage.active .stage-circle {
+        background: #28a745;
+        color: white;
+    }
+    .stage.completed .stage-circle {
+        background: #28a745;
+        color: white;
+    }
+    .stage-label {
+        font-size: 14px;
+        color: #6c757d;
+    }
+    .stage.active .stage-label {
+        color: #28a745;
+        font-weight: bold;
+    }
+    .estimated-time {
+        margin: 30px 0;
+        padding: 15px;
+        background: #fff3cd;
+        border-radius: 5px;
+        color: #856404;
+    }
+    .action-buttons {
+        display: flex;
+        gap: 20px;
+        justify-content: center;
+        margin-top: 30px;
+    }
+    .btn {
+        padding: 10px 20px;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-block;
+    }
+    .btn-primary {
+        background: #007bff;
+        color: white;
+    }
+    .btn-secondary {
+        background: #6c757d;
+        color: white;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="confirmation-container">
+    <div class="tick-icon">✓</div>
+    <h1>Report Submitted Successfully!</h1>
+    
+    <div class="reference-number">
+        Reference: {{ report.reference_number }}
+    </div>
+    
+    <div class="progress-container">
+        <h3>Report Status</h3>
+        <div class="progress-stages">
+            {% for stage in status_stages %}
+                <div class="stage {% if current_step >= stage.step %}completed{% endif %} {% if report.status == stage.key %}active{% endif %}">
+                    <div class="stage-circle">{{ stage.step }}</div>
+                    <div class="stage-label">{{ stage.label }}</div>
+                </div>
+            {% endfor %}
+        </div>
+        
+        <div class="estimated-time">
+            <strong>Expected response within 48 hours</strong><br>
+            You will receive updates via SMS and can track progress using your reference number.
+        </div>
+    </div>
+    
+    <div class="action-buttons">
+        <a href="{% url 'track_report' %}" class="btn btn-primary">Track Another Report</a>
+        <a href="{% url 'community_board' %}" class="btn btn-primary">View Community Board</a>
+        <a href="{% url 'submit_report' %}" class="btn btn-secondary">Report Another Issue</a>
+    </div>
+</div>
+{% endblock %}
